@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadde 22 | Personel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#fff;text-align:center;padding:24px;margin:0}
+#qr{background:#fff;padding:16px;display:inline-block;border-radius:12px;margin:18px 0}
+#qr img{display:block}
+button{font-size:17px;padding:12px 20px;border-radius:10px;border:0;margin:6px;background:#334155;color:#fff}
+button.aktif{background:#22c55e}
+#sure{color:#94a3b8}
+</style>
+</head>
+<body>
+<h1>Cadde 22 Personel</h1>
+<div>
+  <button id="bDamga" class="aktif" onclick="modSec('damga')">Damga Bas</button>
+  <button id="bOdul" onclick="modSec('odul')">Bedava Yıkama Kullan</button>
+</div>
+<div id="qr"></div>
+<div id="bilgi">Müşteri bu karekodu telefonuyla okutsun.</div>
+<div id="sure"></div>
+<script>
+const ANAHTAR = "369abbbf";
+let mod = "damga", sonKod = "";
+function fnv(s){
+  let h = 2166136261;
+  for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h,16777619); }
+  return (h>>>0).toString(16).padStart(8,"0");
+}
+function modSec(m){
+  mod = m; sonKod = "";
+  document.getElementById("bDamga").className = m==="damga" ? "aktif" : "";
+  document.getElementById("bOdul").className = m==="odul" ? "aktif" : "";
+  document.getElementById("bilgi").textContent = m==="damga"
+    ? "Müşteri bu karekodu okutsun, 1 damga işlensin."
+    : "Kartı dolu müşteri okutsun, 6. damgada standart iç dış yıkama bedava kullanılsın.";
+  yenile();
+}
+function yenile(){
+  const w = Math.floor(Date.now()/300000);
+  const kod = fnv(ANAHTAR + w + mod);
+  if(kod !== sonKod){
+    sonKod = kod;
+    document.getElementById("qr").innerHTML = "";
+    new QRCode(document.getElementById("qr"), {
+      text: "https://cadde22detay.github.io/?k=" + kod + "&m=" + mod,
+      width: 260, height: 260
+    });
+  }
+  const kalan = 300 - Math.floor((Date.now()/1000) % 300);
+  document.getElementById("sure").textContent =
+    "Karekod " + Math.floor(kalan/60) + " dk " + (kalan%60) + " sn içinde yenilenecek";
+}
+modSec("damga");
+setInterval(yenile, 1000);
+</script>
+</body>
+</html>
