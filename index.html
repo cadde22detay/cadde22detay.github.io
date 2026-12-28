@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damga Kartım</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#fff;text-align:center;padding:24px;margin:0}
+h1{font-size:22px}
+.damgalar{font-size:44px;letter-spacing:8px;margin:20px 0}
+input{font-size:20px;padding:12px;border-radius:10px;border:0;text-align:center;text-transform:uppercase;width:80%;max-width:300px}
+button{font-size:18px;padding:12px 28px;border-radius:10px;border:0;background:#22c55e;color:#fff;margin-top:14px}
+#mesaj{font-size:18px;margin-top:18px;min-height:26px}
+.kucuk{color:#94a3b8;font-size:13px;margin-top:26px}
+</style>
+</head>
+<body>
+<h1>🚗 Damga Kartım</h1>
+<div class="damgalar" id="damgalar">○○○○○</div>
+<div id="form">
+  <input id="plaka" placeholder="34 ABC 123" autocomplete="off">
+  <br><button onclick="kaydet()">Kartımı Göster</button>
+</div>
+<div id="mesaj"></div>
+<div class="kucuk">5 damga topla, 6. standart iç dış yıkaman bedava.<br>Sadece plakan saklanır, başka bilgi istenmez.</div>
+<script>
+const URL_ = "https://bytlaoyinufpvywrikhm.supabase.co";
+const ANAHTAR = "sb_publishable_eH7OcYR1rkl4vZFy1rTGaA_sFV0TX6n";
+const q = new URLSearchParams(location.search);
+const kod = q.get("k"), mod = q.get("m") || "damga";
+let plaka = localStorage.getItem("plaka") || "";
+
+async function cagir(fn, govde){
+  const r = await fetch(URL_ + "/rest/v1/rpc/" + fn, {
+    method:"POST",
+    headers:{"apikey":ANAHTAR,"Content-Type":"application/json"},
+    body:JSON.stringify(govde)
+  });
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+function goster(d){
+  document.getElementById("damgalar").textContent =
+    "●".repeat(d) + "○".repeat(5-d);
+}
+function yaz(t){ document.getElementById("mesaj").textContent = t; }
+
+async function yukle(){
+  if(!plaka) return;
+  document.getElementById("plaka").value = plaka;
+  try{
+    if(kod){
+      const s = await cagir("kart_islem",{p_plaka:plaka,p_kod:kod,p_mod:mod});
+      goster(s[0].damga); yaz(s[0].mesaj);
+      history.replaceState(null,"",location.pathname);
+    }else{
+      const d = await cagir("kart_getir",{p_plaka:plaka});
+      if(d < 0){ yaz("Plaka hatalı görünüyor, kontrol et."); return; }
+      goster(d); yaz(plaka + " kartın: " + d + "/5 damga");
+    }
+  }catch(e){ yaz("Bağlantı sorunu oldu, sayfayı yenile."); }
+}
+function kaydet(){
+  plaka = document.getElementById("plaka").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!plaka){ yaz("Önce plakanı yaz."); return; }
+  localStorage.setItem("plaka", plaka);
+  yukle();
+}
+yukle();
+</script>
+</body>
+</html>
