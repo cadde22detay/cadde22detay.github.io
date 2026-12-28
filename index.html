@@ -3,26 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Damga Kartım</title>
+<title>Cadde 22 Detay | Damga Kartım</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
 body{font-family:system-ui,sans-serif;background:#0f172a;color:#fff;text-align:center;padding:24px;margin:0}
+.kampanya{background:linear-gradient(135deg,#16a34a,#22c55e);border-radius:16px;padding:20px 14px;margin-bottom:22px}
+.kampanya .buyuk{font-size:30px;font-weight:800;line-height:1.2}
+.kampanya .orta{font-size:20px;font-weight:700;margin-top:6px}
 h1{font-size:22px}
 .damgalar{font-size:44px;letter-spacing:8px;margin:20px 0}
 input{font-size:20px;padding:12px;border-radius:10px;border:0;text-align:center;text-transform:uppercase;width:80%;max-width:300px}
 button{font-size:18px;padding:12px 28px;border-radius:10px;border:0;background:#22c55e;color:#fff;margin-top:14px}
-#mesaj{font-size:18px;margin-top:18px;min-height:26px}
-.kucuk{color:#94a3b8;font-size:13px;margin-top:26px}
+#mesaj{font-size:18px;margin-top:18px;min-height:26px;line-height:1.5}
+.adimlar{text-align:left;max-width:340px;margin:28px auto 0;color:#cbd5e1;font-size:16px;line-height:1.9}
+.kucuk{color:#94a3b8;font-size:13px;margin-top:22px}
 </style>
 </head>
 <body>
-<h1>🚗 Damga Kartım</h1>
+<div class="kampanya">
+  <div class="buyuk">5 DAMGA TOPLA 🚗✨</div>
+  <div class="orta">6. DAMGADA STANDART İÇ DIŞ YIKAMA BEDAVA</div>
+</div>
+<h1>Damga Kartım</h1>
 <div class="damgalar" id="damgalar">○○○○○</div>
 <div id="form">
   <input id="plaka" placeholder="34 ABC 123" autocomplete="off">
   <br><button onclick="kaydet()">Kartımı Göster</button>
 </div>
 <div id="mesaj"></div>
-<div class="kucuk">5 damga topla, 6. standart iç dış yıkaman bedava.<br>Sadece plakan saklanır, başka bilgi istenmez.</div>
+<div class="adimlar">
+  1️⃣ Plakanı yaz, kartın açılsın<br>
+  2️⃣ Her yıkamada kasadaki karekodu okut<br>
+  3️⃣ 5 damga dolunca bedava yıkamanı kullan
+</div>
+<div class="kucuk">Uygulama indirmek yok. Sadece plakan saklanır, başka bilgi istenmez.</div>
 <script>
 const URL_ = "https://bytlaoyinufpvywrikhm.supabase.co";
 const ANAHTAR = "sb_publishable_eH7OcYR1rkl4vZFy1rTGaA_sFV0TX6n";
@@ -44,6 +58,15 @@ function goster(d){
     "●".repeat(d) + "○".repeat(5-d);
 }
 function yaz(t){ document.getElementById("mesaj").textContent = t; }
+function kutla(){
+  const bitis = Date.now() + 2500;
+  (function kare(){
+    confetti({particleCount:6, angle:60, spread:60, origin:{x:0}});
+    confetti({particleCount:6, angle:120, spread:60, origin:{x:1}});
+    if(Date.now() < bitis) requestAnimationFrame(kare);
+  })();
+  confetti({particleCount:160, spread:100, origin:{y:0.6}});
+}
 
 async function yukle(){
   if(!plaka) return;
@@ -51,7 +74,13 @@ async function yukle(){
   try{
     if(kod){
       const s = await cagir("kart_islem",{p_plaka:plaka,p_kod:kod,p_mod:mod});
-      goster(s[0].damga); yaz(s[0].mesaj);
+      goster(s[0].damga);
+      if(s[0].damga === 5 && s[0].mesaj.includes("doldu")){
+        yaz("🎉 Tebrikler! Standart bedava yıkama hakkınız plakanıza kaydedildi. İstediğiniz zaman gelip karekodunuzu okutun ve bedava hakkınızdan faydalanın.");
+        kutla();
+      }else{
+        yaz(s[0].mesaj);
+      }
       history.replaceState(null,"",location.pathname);
     }else{
       const d = await cagir("kart_getir",{p_plaka:plaka});
